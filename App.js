@@ -2,10 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { View, Text, Pressable, StyleSheet, BackHandler, AppState, ActivityIndicator, ScrollView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
-import { Feather } from '@expo/vector-icons';
+import Feather from './src/icons';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useFonts, Fraunces_400Regular, Fraunces_600SemiBold } from '@expo-google-fonts/fraunces';
-import { DMSans_400Regular, DMSans_500Medium, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
 
 import { C, F } from './src/theme';
 import { loadState, saveState, dutiesOf, prune } from './src/storage';
@@ -170,18 +168,12 @@ function Root() {
 }
 
 export default function App() {
-  const [loaded, fontError] = useFonts({ Fraunces_400Regular, Fraunces_600SemiBold, DMSans_400Regular, DMSans_500Medium, DMSans_700Bold });
-  const [giveUp, setGiveUp] = useState(false);
   const [crash, setCrash] = useState(null);
-  const ready = loaded || !!fontError || giveUp;
   useEffect(() => {
-    const t = setTimeout(() => setGiveUp(true), 4000);
     if (global.ErrorUtils) global.ErrorUtils.setGlobalHandler((e) => setCrash(e));
-    return () => clearTimeout(t);
+    SplashScreen.hideAsync().catch(() => {});
   }, []);
-  useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
   if (crash) return <ErrorScreen error={crash} />;
-  if (!ready) return <Loading />;
   return (
     <Boundary>
       <SafeAreaProvider>

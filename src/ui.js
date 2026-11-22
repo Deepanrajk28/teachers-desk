@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, Text, View, StyleSheet } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import Feather from './icons';
 import { C, F } from './theme';
 
 export function Button({ label, onPress, variant = 'ink', icon, disabled, style }) {

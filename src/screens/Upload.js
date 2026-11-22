@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Image, Pressable, StyleSheet, Animated, Easing } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import Feather from '../icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F } from '../theme';
@@ -61,7 +61,7 @@ export default function Upload({ onBack, onRead }) {
       onRead(rows);
     } catch (e) {
       setUri(null);
-      setError('Could not read that picture. Try a clearer one.');
+      setError(`Could not read that picture. ${(e && e.message) || ''}`.trim());
     }
   };
 

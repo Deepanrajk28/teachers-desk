@@ -1,0 +1,17 @@
+import React from 'react';
+import { Text } from 'react-native';
+
+// Feather glyphs drawn straight from the font embedded in the app (assets/fonts/feather.ttf).
+const GLYPHS = {"upload": 61954, "calendar": 61735, "sliders": 61920, "x": 61973, "arrow-left": 61712, "image": 61829, "camera": 61736, "check": 61739, "plus": 61888, "chevron-right": 61744, "clock": 61753, "bell": 61726, "bell-off": 61727, "settings": 61907, "sunrise": 61928, "alert-circle": 61698};
+
+export default function Feather({ name, size = 24, color = '#fff', style }) {
+  const code = GLYPHS[name];
+  return (
+    <Text
+      allowFontScaling={false}
+      style={[{ fontFamily: 'feather', fontSize: size, color, lineHeight: size + 2, includeFontPadding: false, fontWeight: 'normal', fontStyle: 'normal' }, style]}
+    >
+      {code ? String.fromCharCode(code) : ''}
+    </Text>
+  );
+}

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, ScrollView, StyleSheet, Animated, Easing, Pressable } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import Feather from '../icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F } from '../theme';
 import { Button, Pill } from '../ui';
