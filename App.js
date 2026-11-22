@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, BackHandler, AppState } from 'react-native';
+import { View, Text, Pressable, StyleSheet, BackHandler, AppState, ActivityIndicator, ScrollView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { Feather } from '@expo/vector-icons';
@@ -17,6 +17,29 @@ import Review from './src/screens/Review';
 import Settings from './src/screens/Settings';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+function Loading() {
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>
+      <ActivityIndicator color={C.emerald} size="large" />
+    </View>
+  );
+}
+
+function ErrorScreen({ error }) {
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 24, paddingTop: 80 }}>
+      <Text style={{ color: C.text, fontSize: 22, marginBottom: 12 }}>Something went wrong</Text>
+      <Text style={{ color: C.muted, fontSize: 13, lineHeight: 19 }}>{String((error && (error.stack || error.message)) || error).slice(0, 1500)}</Text>
+    </ScrollView>
+  );
+}
+
+class Boundary extends React.Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) { return { error }; }
+  render() { return this.state.error ? <ErrorScreen error={this.state.error} /> : this.props.children; }
+}
 
 function Dock({ screen, setScreen }) {
   const insets = useSafeAreaInsets();
@@ -88,7 +111,7 @@ function Root() {
   }, [screen]);
 
   const duties = useMemo(() => (state ? dutiesOf(state) : []), [state]);
-  if (!state) return null;
+  if (!state) return <Loading />;
 
   if (!state.initial) {
     return (
@@ -147,13 +170,24 @@ function Root() {
 }
 
 export default function App() {
-  const [loaded] = useFonts({ Fraunces_400Regular, Fraunces_600SemiBold, DMSans_400Regular, DMSans_500Medium, DMSans_700Bold });
-  useEffect(() => { if (loaded) SplashScreen.hideAsync().catch(() => {}); }, [loaded]);
-  if (!loaded) return null;
+  const [loaded, fontError] = useFonts({ Fraunces_400Regular, Fraunces_600SemiBold, DMSans_400Regular, DMSans_500Medium, DMSans_700Bold });
+  const [giveUp, setGiveUp] = useState(false);
+  const [crash, setCrash] = useState(null);
+  const ready = loaded || !!fontError || giveUp;
+  useEffect(() => {
+    const t = setTimeout(() => setGiveUp(true), 4000);
+    if (global.ErrorUtils) global.ErrorUtils.setGlobalHandler((e) => setCrash(e));
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
+  if (crash) return <ErrorScreen error={crash} />;
+  if (!ready) return <Loading />;
   return (
-    <SafeAreaProvider>
-      <Root />
-    </SafeAreaProvider>
+    <Boundary>
+      <SafeAreaProvider>
+        <Root />
+      </SafeAreaProvider>
+    </Boundary>
   );
 }
 
