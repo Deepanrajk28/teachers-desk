@@ -4,6 +4,7 @@
     "slug": "duty-reminder",
     "version": "1.0.0",
     "orientation": "portrait",
+    "newArchEnabled": false,
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "splash": {
@@ -38,7 +39,8 @@
           "photosPermission": "Pick your duty chart from the gallery.",
           "cameraPermission": "Take a photo of your duty chart."
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "extra": {
       "eas": {
