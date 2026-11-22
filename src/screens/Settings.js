@@ -1,0 +1,147 @@
+import React, { useState } from 'react';
+import { View, Text, TextInput, ScrollView, Pressable, StyleSheet, Linking, Alert, Switch } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { C, F } from '../theme';
+import { fmtTime } from '../dates';
+import { DEFAULT_TIMES, DEFAULT_MORNING } from '../storage';
+
+function Card({ title, sub, children }) {
+  return (
+    <View style={s.card}>
+      <Text style={s.cardT}>{title}</Text>
+      {!!sub && <Text style={s.cardS}>{sub}</Text>}
+      {children}
+    </View>
+  );
+}
+
+export default function Settings({ initial, times, morning, onInitial, onTimes, onMorning, onTest, onClear }) {
+  const insets = useSafeAreaInsets();
+  const [val, setVal] = useState(initial);
+  const [editing, setEditing] = useState(null); // index, 'new' or null
+
+  const onPick = (e, date) => {
+    const idx = editing;
+    setEditing(null);
+    if (e.type !== 'set' || !date) return;
+    const t = { h: date.getHours(), m: date.getMinutes() };
+    if (idx === 'morning') return onMorning({ on: true, time: t });
+    let next = idx === 'new' ? [...times, t] : times.map((x, i) => (i === idx ? t : x));
+    next = next.filter((x, i, a) => a.findIndex((y) => y.h === x.h && y.m === x.m) === i).sort((a, b) => a.h * 60 + a.m - (b.h * 60 + b.m));
+    onTimes(next);
+  };
+
+  const pickerValue = () => {
+    const d = new Date();
+    const t = editing === 'morning' ? morning.time : editing !== null && editing !== 'new' ? times[editing] : { h: 20, m: 0 };
+    d.setHours(t.h, t.m, 0, 0);
+    return d;
+  };
+
+  const isDefault = times.length === 2 && times.every((t, i) => t.h === DEFAULT_TIMES[i].h && t.m === DEFAULT_TIMES[i].m);
+
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 18, paddingHorizontal: 20, paddingBottom: 150 }} showsVerticalScrollIndicator={false}>
+      <Text style={s.h1}>Settings</Text>
+
+      <Card title="Your initial" sub="We match this against the Ground floor and First floor columns.">
+        <TextInput
+          value={val}
+          onChangeText={(t) => setVal(t.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 3))}
+          onEndEditing={() => val.length >= 2 && onInitial(val)}
+          onBlur={() => (val.length >= 2 ? onInitial(val) : setVal(initial))}
+          autoCapitalize="characters"
+          maxLength={3}
+          style={s.input}
+        />
+      </Card>
+
+      <Card title="Reminder times" sub="You get these the evening before each duty. Choose up to three.">
+        {times.map((t, i) => (
+          <View key={`${t.h}:${t.m}`} style={s.timeRow}>
+            <Pressable onPress={() => setEditing(i)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
+              <Feather name="clock" size={18} color={C.muted} />
+              <Text style={s.time}>{fmtTime(t)}</Text>
+            </Pressable>
+            {times.length > 1 && (
+              <Pressable onPress={() => onTimes(times.filter((_, j) => j !== i))} hitSlop={12}>
+                <Feather name="x" size={20} color={C.muted} />
+              </Pressable>
+            )}
+          </View>
+        ))}
+        <View style={{ flexDirection: 'row', gap: 12, marginTop: 14 }}>
+          {times.length < 3 && (
+            <Pressable onPress={() => setEditing('new')} style={s.small}>
+              <Feather name="plus" size={16} color={C.emerald} />
+              <Text style={s.smallT}>Add time</Text>
+            </Pressable>
+          )}
+          {!isDefault && (
+            <Pressable onPress={() => onTimes(DEFAULT_TIMES)} style={s.small}>
+              <Text style={s.smallT}>Reset to 6:30 PM, 9:30 PM</Text>
+            </Pressable>
+          )}
+        </View>
+        {editing !== null && <DateTimePicker value={pickerValue()} mode="time" is24Hour={false} onChange={onPick} />}
+      </Card>
+
+      <Card title="Morning of duty" sub="One extra alert on the duty day itself. Off unless you turn it on.">
+        <View style={s.switchRow}>
+          <Text style={s.switchT}>{morning.on ? 'On' : 'Off'}</Text>
+          <Switch
+            value={morning.on}
+            onValueChange={(on) => onMorning({ on, time: on ? morning.time : DEFAULT_MORNING.time })}
+            trackColor={{ false: 'rgba(242,246,243,0.18)', true: C.emeraldSoft }}
+            thumbColor={morning.on ? C.emerald : '#9AA9A1'}
+          />
+        </View>
+        {morning.on && (
+          <Pressable onPress={() => setEditing('morning')} style={[s.timeRow, { borderBottomWidth: 0 }]}>
+            <Feather name="sunrise" size={18} color={C.muted} />
+            <Text style={s.time}>{fmtTime(morning.time)}</Text>
+            <Text style={[s.cardS, { marginLeft: 'auto', marginTop: 0 }]}>Tap to change</Text>
+          </Pressable>
+        )}
+      </Card>
+
+      <Card title="Make sure reminders arrive" sub="Some phones close apps in the background. Set this app to “No restrictions” under battery settings.">
+        <View style={{ flexDirection: 'row', gap: 12, marginTop: 14 }}>
+          <Pressable onPress={() => Linking.openSettings()} style={s.small}>
+            <Feather name="settings" size={16} color={C.emerald} />
+            <Text style={s.smallT}>Open app settings</Text>
+          </Pressable>
+          <Pressable onPress={onTest} style={s.small}>
+            <Feather name="bell" size={16} color={C.emerald} />
+            <Text style={s.smallT}>Send test</Text>
+          </Pressable>
+        </View>
+      </Card>
+
+      <Pressable
+        onPress={() => Alert.alert('Clear all duties?', 'Your initial and reminder times stay. Saved duties and reminders are removed.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Clear duties', style: 'destructive', onPress: onClear }])}
+        style={s.clear}
+      >
+        <Text style={s.clearT}>Clear saved duties</Text>
+      </Pressable>
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  h1: { fontFamily: F.serif, fontSize: 34, color: C.text, marginBottom: 20 },
+  card: { backgroundColor: C.surface, borderRadius: 26, padding: 22, marginBottom: 16 },
+  cardT: { fontFamily: F.serif, fontSize: 21, color: C.text },
+  cardS: { fontFamily: F.sans, fontSize: 14, lineHeight: 20, color: C.muted, marginTop: 4 },
+  input: { fontFamily: F.serif, fontSize: 44, color: C.text, letterSpacing: 5, marginTop: 8, paddingVertical: 4, borderBottomWidth: 2, borderBottomColor: C.emerald },
+  timeRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.line },
+  time: { fontFamily: F.sansBold, fontSize: 19, color: C.text, marginLeft: 12 },
+  small: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 42, paddingHorizontal: 16, borderRadius: 21, backgroundColor: C.emeraldSoft },
+  smallT: { fontFamily: F.sansBold, fontSize: 14, color: C.emerald },
+  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
+  switchT: { fontFamily: F.sansBold, fontSize: 17, color: C.text },
+  clear: { alignItems: 'center', padding: 18 },
+  clearT: { fontFamily: F.sansMed, fontSize: 15, color: C.muted },
+});

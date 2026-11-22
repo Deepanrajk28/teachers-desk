@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "Duty Reminder",
+    "slug": "duty-reminder",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#04130F"
+    },
+    "android": {
+      "package": "com.dutyreminder.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#04130F"
+      },
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "color": "#2BBE85"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pick your duty chart from the gallery.",
+          "cameraPermission": "Take a photo of your duty chart."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d8a63b85-3f24-492a-8e9c-55762b38eaa3"
+      }
+    }
+  }
+}
