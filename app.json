@@ -36,7 +36,7 @@
         "./assets/fonts/DMSans_700Bold.ttf",
         "./assets/fonts/feather.ttf"
       ] }],
-      ["expo-notifications", { "color": "#2BBE85" }],
+      ["expo-notifications", { "color": "#2BBE85", "icon": "./assets/notification-icon.png" }],
       ["expo-image-picker", { "photosPermission": "Pick your duty chart from the gallery.", "cameraPermission": "Take a photo of your duty chart." }]
     ],
     "extra": {

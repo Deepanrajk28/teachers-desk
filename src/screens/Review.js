@@ -7,7 +7,7 @@ import { C, F } from '../theme';
 import { Button } from '../ui';
 import { DAYS, MON, fromIso, toIso } from '../dates';
 
-export default function Review({ rows: initialRows, initial: initialInitial, onCancel, onSave }) {
+export default function Review({ rows: initialRows, initial: initialInitial, editing, onCancel, onSave }) {
   const insets = useSafeAreaInsets();
   const [rows, setRows] = useState(initialRows);
   const [me, setMe] = useState(initialInitial);
@@ -15,7 +15,7 @@ export default function Review({ rows: initialRows, initial: initialInitial, onC
   const [picking, setPicking] = useState(false);
 
   const auto = (r) => !!me && (r.ground === me || r.first === me);
-  const mine = (r) => (touched[r.iso] !== undefined ? touched[r.iso] : r.manual ? true : auto(r));
+  const mine = (r) => (touched[r.iso] !== undefined ? touched[r.iso] : r.override !== undefined ? r.override : auto(r));
   const count = rows.filter(mine).length;
 
   const detected = useMemo(() => {
@@ -38,7 +38,11 @@ export default function Review({ rows: initialRows, initial: initialInitial, onC
     const out = rows.map((r) => {
       const next = { ...r };
       delete next.uncertain;
-      if (touched[r.iso] !== undefined && touched[r.iso] !== auto(r)) next.override = touched[r.iso];
+      if (r.manual) next.override = mine(r);
+      else if (touched[r.iso] !== undefined) {
+        if (touched[r.iso] !== auto(r)) next.override = touched[r.iso];
+        else delete next.override;
+      }
       return next;
     });
     onSave({ rows: out, initial: me });
@@ -47,14 +51,14 @@ export default function Review({ rows: initialRows, initial: initialInitial, onC
   const Cell = ({ t }) => <Text style={[s.cell, t === me && s.cellMe]}>{t || '–'}</Text>;
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg }}>
+    <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 170 }} showsVerticalScrollIndicator={false}>
         <Pressable onPress={onCancel} hitSlop={14} style={s.close}>
           <Feather name="arrow-left" size={22} color={C.text} />
         </Pressable>
-        <Text style={s.h1}>Check your duties</Text>
+        <Text style={s.h1}>{editing ? 'Edit your duties' : 'Check your duties'}</Text>
         <Text style={s.p}>
-          Found {rows.length} dates. {count === 0 ? `No days marked ${me || 'for you'} yet.` : `${count} marked ${me}.`} Tap a row to add or remove it.
+          {editing ? `${rows.length} dates saved.` : `Found ${rows.length} dates.`} {count === 0 ? `No days marked ${me || 'for you'} yet.` : `${count} marked ${me}.`} Tap a row to add or remove it.
         </Text>
 
         <Text style={s.lbl}>Initials in this chart</Text>
@@ -109,8 +113,8 @@ export default function Review({ rows: initialRows, initial: initialInitial, onC
 }
 
 const s = StyleSheet.create({
-  close: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
-  h1: { fontFamily: F.serif, fontSize: 32, color: C.text },
+  close: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
+  h1: { fontFamily: F.sansBold, fontSize: 32, color: C.text },
   p: { fontFamily: F.sans, fontSize: 16, lineHeight: 23, color: C.muted, marginTop: 8 },
   lbl: { fontFamily: F.sansBold, fontSize: 15, color: C.text, marginTop: 24, marginBottom: 10 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -122,7 +126,7 @@ const s = StyleSheet.create({
   miss: { fontFamily: F.sans, fontSize: 14, color: C.emerald, marginTop: 10 },
   colHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, marginTop: 26, marginBottom: 8 },
   colT: { fontFamily: F.sansMed, fontSize: 13, color: C.muted },
-  list: { backgroundColor: C.surface, borderRadius: 24, overflow: 'hidden' },
+  list: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 28, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 18 },
   date: { fontFamily: F.sansBold, fontSize: 15, color: C.text },
   check: { fontFamily: F.sansMed, fontSize: 12, color: C.emerald, marginTop: 1 },
@@ -133,5 +137,5 @@ const s = StyleSheet.create({
   tickOn: { backgroundColor: C.emerald, borderColor: C.emerald },
   add: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 52, marginTop: 18 },
   addT: { fontFamily: F.sansMed, fontSize: 15, color: C.muted },
-  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: C.bg, paddingHorizontal: 20, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.line },
+  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(4,19,15,0.92)', paddingHorizontal: 20, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.line },
 });

@@ -5,12 +5,16 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F } from '../theme';
 import { fmtTime } from '../dates';
+import { IconTile } from '../ui';
 import { DEFAULT_TIMES, DEFAULT_MORNING } from '../storage';
 
-function Card({ title, sub, children }) {
+function Card({ icon, title, sub, children }) {
   return (
     <View style={s.card}>
-      <Text style={s.cardT}>{title}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <IconTile name={icon} />
+        <Text style={[s.cardT, { flex: 1 }]}>{title}</Text>
+      </View>
       {!!sub && <Text style={s.cardS}>{sub}</Text>}
       {children}
     </View>
@@ -43,10 +47,10 @@ export default function Settings({ initial, times, morning, onInitial, onTimes, 
   const isDefault = times.length === 2 && times.every((t, i) => t.h === DEFAULT_TIMES[i].h && t.m === DEFAULT_TIMES[i].m);
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 18, paddingHorizontal: 20, paddingBottom: 150 }} showsVerticalScrollIndicator={false}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 18, paddingHorizontal: 20, paddingBottom: 150 }} showsVerticalScrollIndicator={false}>
       <Text style={s.h1}>Settings</Text>
 
-      <Card title="Your initial" sub="We match this against the Ground floor and First floor columns.">
+      <Card icon="user" title="Your initial" sub="We match this against the Ground floor and First floor columns.">
         <TextInput
           value={val}
           onChangeText={(t) => setVal(t.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 3))}
@@ -58,7 +62,7 @@ export default function Settings({ initial, times, morning, onInitial, onTimes, 
         />
       </Card>
 
-      <Card title="Reminder times" sub="You get these the evening before each duty. Choose up to three.">
+      <Card icon="clock" title="Reminder times" sub="You get these the evening before each duty. Choose up to three.">
         {times.map((t, i) => (
           <View key={`${t.h}:${t.m}`} style={s.timeRow}>
             <Pressable onPress={() => setEditing(i)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
@@ -88,7 +92,7 @@ export default function Settings({ initial, times, morning, onInitial, onTimes, 
         {editing !== null && <DateTimePicker value={pickerValue()} mode="time" is24Hour={false} onChange={onPick} />}
       </Card>
 
-      <Card title="Morning of duty" sub="One extra alert on the duty day itself. Off unless you turn it on.">
+      <Card icon="sunrise" title="Morning of duty" sub="One extra alert on the duty day itself. Off unless you turn it on.">
         <View style={s.switchRow}>
           <Text style={s.switchT}>{morning.on ? 'On' : 'Off'}</Text>
           <Switch
@@ -107,7 +111,7 @@ export default function Settings({ initial, times, morning, onInitial, onTimes, 
         )}
       </Card>
 
-      <Card title="Make sure reminders arrive" sub="Some phones close apps in the background. Set this app to “No restrictions” under battery settings.">
+      <Card icon="battery" title="Make sure reminders arrive" sub="Open app settings, go to Battery, and choose “Allow background power usage” (or “No restrictions”). Without it, some phones stop reminders when the app is closed.">
         <View style={{ flexDirection: 'row', gap: 12, marginTop: 14 }}>
           <Pressable onPress={() => Linking.openSettings()} style={s.small}>
             <Feather name="settings" size={16} color={C.emerald} />
@@ -131,14 +135,14 @@ export default function Settings({ initial, times, morning, onInitial, onTimes, 
 }
 
 const s = StyleSheet.create({
-  h1: { fontFamily: F.serif, fontSize: 34, color: C.text, marginBottom: 20 },
-  card: { backgroundColor: C.surface, borderRadius: 26, padding: 22, marginBottom: 16 },
-  cardT: { fontFamily: F.serif, fontSize: 21, color: C.text },
-  cardS: { fontFamily: F.sans, fontSize: 14, lineHeight: 20, color: C.muted, marginTop: 4 },
-  input: { fontFamily: F.serif, fontSize: 44, color: C.text, letterSpacing: 5, marginTop: 8, paddingVertical: 4, borderBottomWidth: 2, borderBottomColor: C.emerald },
+  h1: { fontFamily: F.sansBold, fontSize: 34, color: C.text, marginBottom: 20 },
+  card: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 30, padding: 20, marginBottom: 16 },
+  cardT: { fontFamily: F.sansBold, fontSize: 19, color: C.text },
+  cardS: { fontFamily: F.sans, fontSize: 14, lineHeight: 20, color: C.muted, marginTop: 12 },
+  input: { fontFamily: F.sansBold, fontSize: 44, color: C.text, letterSpacing: 5, marginTop: 8, paddingVertical: 4, borderBottomWidth: 2, borderBottomColor: C.emerald },
   timeRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.line },
   time: { fontFamily: F.sansBold, fontSize: 19, color: C.text, marginLeft: 12 },
-  small: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 42, paddingHorizontal: 16, borderRadius: 21, backgroundColor: C.emeraldSoft },
+  small: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 42, paddingHorizontal: 16, borderRadius: 21, backgroundColor: C.emeraldSoft, borderWidth: 1, borderColor: 'rgba(43,190,133,0.3)' },
   smallT: { fontFamily: F.sansBold, fontSize: 14, color: C.emerald },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
   switchT: { fontFamily: F.sansBold, fontSize: 17, color: C.text },

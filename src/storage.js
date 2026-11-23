@@ -39,9 +39,9 @@ export function dutiesOf(state) {
     .sort((a, b) => (a.iso < b.iso ? -1 : 1));
 }
 
-// Drop rows older than yesterday so the store stays small.
+// Keep about six weeks of history so the 'Done' list works.
 export function prune(rows) {
   const out = {};
-  for (const [k, r] of Object.entries(rows)) if (daysFromToday(r.iso) >= -1) out[k] = r;
+  for (const [k, r] of Object.entries(rows)) if (daysFromToday(r.iso) >= -45) out[k] = r;
   return out;
 }

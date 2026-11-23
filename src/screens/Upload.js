@@ -66,7 +66,7 @@ export default function Upload({ onBack, onRead }) {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 12, paddingHorizontal: 22 }}>
+    <View style={{ flex: 1, paddingTop: insets.top + 12, paddingHorizontal: 22 }}>
       <Pressable onPress={onBack} hitSlop={14} style={s.close}>
         <Feather name="x" size={22} color={C.text} />
       </Pressable>
@@ -102,11 +102,11 @@ export default function Upload({ onBack, onRead }) {
 }
 
 const s = StyleSheet.create({
-  close: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
-  h1: { fontFamily: F.serif, fontSize: 32, lineHeight: 38, color: C.text },
+  close: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
+  h1: { fontFamily: F.sansBold, fontSize: 32, lineHeight: 38, color: C.text },
   p: { fontFamily: F.sans, fontSize: 16, lineHeight: 23, color: C.muted, marginTop: 8 },
-  option: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.surface, borderRadius: 22, padding: 18 },
-  optIcon: { width: 50, height: 50, borderRadius: 16, backgroundColor: C.emeraldSoft, alignItems: 'center', justifyContent: 'center', marginRight: 16 },
+  option: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 28, padding: 18 },
+  optIcon: { width: 50, height: 50, borderRadius: 17, backgroundColor: C.emeraldSoft, alignItems: 'center', justifyContent: 'center', marginRight: 16 },
   optT: { fontFamily: F.sansBold, fontSize: 17, color: C.text },
   optS: { fontFamily: F.sans, fontSize: 14, color: C.muted, marginTop: 2 },
   error: { flexDirection: 'row', gap: 10, backgroundColor: C.surface, borderRadius: 16, padding: 14, marginTop: 22, alignItems: 'flex-start' },
