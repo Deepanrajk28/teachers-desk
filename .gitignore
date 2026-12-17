@@ -2,3 +2,4 @@ node_modules/
 .expo/
 dist/
 *.apk
+.DS_Store
