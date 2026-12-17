@@ -1,47 +1,70 @@
 {
   "expo": {
-    "name": "Duty Reminder",
+    "name": "Teachers Desk",
     "slug": "duty-reminder",
+    "owner": "deepan-28",
     "version": "1.0.0",
     "orientation": "portrait",
     "newArchEnabled": false,
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#07140E",
     "splash": {
-      "image": "./assets/splash.png",
+      "image": "./assets/splash-blank.png",
       "resizeMode": "contain",
-      "backgroundColor": "#04130F"
+      "backgroundColor": "#07140E"
     },
     "android": {
       "package": "com.dutyreminder.app",
+      "backgroundColor": "#07140E",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#04130F"
+        "backgroundImage": "./assets/adaptive-background.png",
+        "backgroundColor": "#07140E"
       },
       "permissions": [
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.SCHEDULE_EXACT_ALARM",
         "android.permission.RECEIVE_BOOT_COMPLETED",
-        "android.permission.VIBRATE",
-        "android.permission.RECORD_AUDIO"
-      ]
+        "android.permission.VIBRATE"
+      ],
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
     },
     "plugins": [
       "expo-asset",
-      ["expo-font", { "fonts": [
-        "./assets/fonts/Fraunces_400Regular.ttf",
-        "./assets/fonts/Fraunces_600SemiBold.ttf",
-        "./assets/fonts/DMSans_400Regular.ttf",
-        "./assets/fonts/DMSans_500Medium.ttf",
-        "./assets/fonts/DMSans_700Bold.ttf",
-        "./assets/fonts/feather.ttf"
-      ] }],
-      ["expo-notifications", { "color": "#2BBE85", "icon": "./assets/notification-icon.png" }],
-      ["expo-image-picker", { "photosPermission": "Pick your duty chart from the gallery.", "cameraPermission": "Take a photo of your duty chart." }]
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/Fraunces_400Regular.ttf",
+            "./assets/fonts/Fraunces_600SemiBold.ttf",
+            "./assets/fonts/DMSans_400Regular.ttf",
+            "./assets/fonts/DMSans_500Medium.ttf",
+            "./assets/fonts/DMSans_700Bold.ttf",
+            "./assets/fonts/feather.ttf"
+          ]
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#8DB07A",
+          "icon": "./assets/notification-icon.png"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pick your duty chart from the gallery.",
+          "cameraPermission": "Take a photo of your duty chart.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-video"
     ],
     "extra": {
       "eas": {
-        "projectId": "d8a63b85-3f24-492a-8e9c-55762b38eaa3"
+        "projectId": "4a833005-2c95-4d4a-ad12-c7abf26e1b4b"
       }
     }
   }

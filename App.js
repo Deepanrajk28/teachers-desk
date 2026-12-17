@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet, BackHandler, AppState, ActivityIndic
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import Feather from './src/icons';
+import { GlassBg, Backdrop } from './src/ui';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C, F } from './src/theme';
@@ -14,6 +15,13 @@ import Home from './src/screens/Home';
 import Upload from './src/screens/Upload';
 import Review from './src/screens/Review';
 import Settings from './src/screens/Settings';
+import Papers from './src/screens/Papers';
+import SplashVideo from './src/SplashVideo';
+import SchoolSetup from './src/screens/SchoolSetup';
+import PaperSetup from './src/screens/PaperSetup';
+import PaperEditor from './src/screens/PaperEditor';
+import PaperExport from './src/screens/PaperExport';
+import ScanPaper from './src/screens/ScanPaper';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -45,27 +53,45 @@ function Dock({ screen, setScreen }) {
   const Item = ({ id, icon, label }) => {
     const on = screen === id;
     return (
-      <Pressable onPress={() => setScreen(id)} style={s.item}>
-        <Feather name={icon} size={22} color={on ? C.emerald : 'rgba(247,248,251,0.6)'} />
-        <Text style={[s.itemT, on && { color: C.emerald }]}>{label}</Text>
+      <Pressable onPress={() => setScreen(id)} style={[s.item, on && s.itemOn]}>
+        <Feather name={icon} size={21} color={on ? C.onAccent : C.muted} />
+        <Text style={[s.itemT, on && { color: C.onAccent, fontFamily: F.sansBold }]}>{label}</Text>
       </Pressable>
     );
   };
   return (
-    <View style={[s.dock, { bottom: insets.bottom + 16 }]}>
-      <Item id="home" icon="calendar" label="Duties" />
-      <Pressable onPress={() => setScreen('upload')} style={s.plus}>
-        <Feather name="upload" size={22} color={C.onAccent} />
-      </Pressable>
+    <View style={[s.dock, { bottom: insets.bottom + 14 }]}>
+      <GlassBg />
+      <Item id="home" icon="calendar" label="Duty" />
+      <Item id="papers" icon="file-text" label="Papers" />
+      <Item id="upload" icon="upload" label="Upload" />
       <Item id="settings" icon="sliders" label="Settings" />
     </View>
   );
+}
+
+// Photo behind each screen. Busy screens (forms, editor) get more blur and a darker fade.
+const BG = {
+  desk: require('./assets/bg_desk.jpg'),
+  notes: require('./assets/bg_notes.jpg'),
+  class: require('./assets/bg_class.jpg'),
+};
+function backdropFor(screen) {
+  switch (screen) {
+    case 'home': return { source: BG.class, blur: 0, dim: 0.26 };
+    case 'papers': return { source: BG.desk, blur: 1, dim: 0.36 };
+    case 'upload': case 'review': case 'edit': return { source: BG.notes, blur: 2, dim: 0.42 };
+    case 'settings': return { source: BG.class, blur: 4, dim: 0.5 };
+    default: return { source: BG.desk, blur: 6, dim: 0.72 }; // school, paper setup, editor, export, scan
+  }
 }
 
 function Root() {
   const [state, setState] = useState(null);
   const [screen, setScreen] = useState('home');
   const [draft, setDraft] = useState(null);
+  const [paperId, setPaperId] = useState(null);
+  const [details, setDetails] = useState(null); // paper whose details are being edited
   const [notifOn, setNotifOn] = useState(true);
   const [, setTick] = useState(0);
   const stateRef = useRef(null);
@@ -103,11 +129,15 @@ function Root() {
   useEffect(() => {
     const h = BackHandler.addEventListener('hardwareBackPress', () => {
       if (screen === 'review') { setScreen('upload'); return true; }
+      if (screen === 'export') { setScreen('editor'); return true; }
+      if (screen === 'scan') { setScreen('papers'); return true; }
+      if (screen === 'school' || screen === 'editor') { setScreen('papers'); return true; }
+      if (screen === 'paperSetup') { setScreen(details ? 'editor' : 'papers'); return true; }
       if (screen !== 'home') { setScreen('home'); return true; }
       return false;
     });
     return () => h.remove();
-  }, [screen]);
+  }, [screen, details]);
 
   const duties = useMemo(() => (state ? dutiesOf(state) : []), [state]);
   if (!state) return <Loading />;
@@ -127,13 +157,20 @@ function Root() {
   }
 
   const enableNotif = async () => setNotifOn(await ensurePermission());
-  const full = screen === 'upload' || screen === 'review' || screen === 'edit';
+  const full = ['review', 'edit', 'school', 'paperSetup', 'editor', 'export', 'scan'].includes(screen);
+  const openPaper = (id) => { setPaperId(id); setScreen('editor'); };
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Image source={require('./assets/bg.jpg')} style={StyleSheet.absoluteFill} resizeMode="cover" />
+      <Backdrop {...backdropFor(screen)} />
       <StatusBar style="light" />
       {screen === 'home' && <Home duties={duties} times={state.times} initial={state.initial} notifOn={notifOn} onUpload={() => setScreen('upload')} onEdit={() => setScreen('edit')} onNotif={enableNotif} />}
+      {screen === 'papers' && <Papers onSchool={() => setScreen('school')} onNew={() => { setDetails(null); setScreen('paperSetup'); }} onScan={() => setScreen('scan')} onOpen={openPaper} />}
+      {screen === 'school' && <SchoolSetup onBack={() => setScreen('papers')} onSaved={() => setScreen('papers')} />}
+      {screen === 'paperSetup' && <PaperSetup paper={details} onBack={() => setScreen(details ? 'editor' : 'papers')} onDone={openPaper} />}
+      {screen === 'editor' && <PaperEditor id={paperId} onBack={() => setScreen('papers')} onDetails={(p) => { setDetails(p); setScreen('paperSetup'); }} onExport={() => setScreen('export')} />}
+      {screen === 'scan' && <ScanPaper onBack={() => setScreen('papers')} onDone={openPaper} />}
+      {screen === 'export' && <PaperExport id={paperId} onBack={() => setScreen('editor')} />}
       {screen === 'settings' && (
         <Settings
           initial={state.initial}
@@ -144,10 +181,11 @@ function Root() {
           onMorning={(morning) => commit({ ...state, morning })}
           onTest={async () => { await enableNotif(); await sendTest(); }}
           onClear={() => commit({ ...state, rows: {} })}
+          onSchool={() => setScreen('school')}
         />
       )}
       {screen === 'upload' && (
-        <Upload onBack={() => setScreen('home')} onRead={(rows) => { setDraft(rows); setScreen('review'); }} />
+        <Upload onBack={() => setScreen('home')} onManual={() => { setDraft([]); setScreen('review'); }} onRead={(rows) => { setDraft(rows); setScreen('review'); }} />
       )}
       {screen === 'review' && draft && (
         <Review
@@ -185,23 +223,27 @@ function Root() {
 
 export default function App() {
   const [crash, setCrash] = useState(null);
+  const [intro, setIntro] = useState(true); // the opening video plays on every launch
   useEffect(() => {
     if (global.ErrorUtils) global.ErrorUtils.setGlobalHandler((e) => setCrash(e));
-    SplashScreen.hideAsync().catch(() => {});
   }, []);
-  if (crash) return <ErrorScreen error={crash} />;
+  if (crash) {
+    SplashScreen.hideAsync().catch(() => {});
+    return <ErrorScreen error={crash} />;
+  }
   return (
     <Boundary>
       <SafeAreaProvider>
         <Root />
+        {intro && <SplashVideo onReady={() => SplashScreen.hideAsync().catch(() => {})} onDone={() => setIntro(false)} />}
       </SafeAreaProvider>
     </Boundary>
   );
 }
 
 const s = StyleSheet.create({
-  dock: { position: 'absolute', left: 36, right: 36, height: 70, borderRadius: 35, backgroundColor: C.surfaceUp, borderWidth: 1, borderColor: 'rgba(242,246,243,0.14)', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', elevation: 10, shadowColor: '#000000', shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },
-  item: { alignItems: 'center', gap: 3, width: 80 },
-  itemT: { fontFamily: F.sansMed, fontSize: 12, color: 'rgba(247,248,251,0.6)' },
-  plus: { width: 56, height: 56, borderRadius: 28, backgroundColor: C.emerald, alignItems: 'center', justifyContent: 'center' },
+  dock: { overflow: 'hidden', position: 'absolute', left: 16, right: 16, height: 72, borderRadius: 36, backgroundColor: C.surfaceUp, borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 6, elevation: 10, shadowColor: '#000000', shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },
+  item: { alignItems: 'center', justifyContent: 'center', gap: 2, width: 76, height: 58, borderRadius: 29 },
+  itemOn: { backgroundColor: C.emerald },
+  itemT: { fontFamily: F.sansMed, fontSize: 11.5, color: C.muted },
 });

@@ -5,12 +5,14 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F } from '../theme';
 import { fmtTime } from '../dates';
-import { IconTile } from '../ui';
+import { IconTile, GlassBg } from '../ui';
 import { DEFAULT_TIMES, DEFAULT_MORNING } from '../storage';
+import GeminiSetup from '../papers/GeminiSetup';
 
 function Card({ icon, title, sub, children }) {
   return (
     <View style={s.card}>
+      <GlassBg />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <IconTile name={icon} />
         <Text style={[s.cardT, { flex: 1 }]}>{title}</Text>
@@ -21,10 +23,11 @@ function Card({ icon, title, sub, children }) {
   );
 }
 
-export default function Settings({ initial, times, morning, onInitial, onTimes, onMorning, onTest, onClear }) {
+export default function Settings({ initial, times, morning, onInitial, onTimes, onMorning, onTest, onClear, onSchool }) {
   const insets = useSafeAreaInsets();
   const [val, setVal] = useState(initial);
   const [editing, setEditing] = useState(null); // index, 'new' or null
+  const [ai, setAi] = useState(false);
 
   const onPick = (e, date) => {
     const idx = editing;
@@ -98,8 +101,8 @@ export default function Settings({ initial, times, morning, onInitial, onTimes, 
           <Switch
             value={morning.on}
             onValueChange={(on) => onMorning({ on, time: on ? morning.time : DEFAULT_MORNING.time })}
-            trackColor={{ false: 'rgba(242,246,243,0.18)', true: C.emeraldSoft }}
-            thumbColor={morning.on ? C.emerald : '#9AA9A1'}
+            trackColor={{ false: 'rgba(233,240,228,0.18)', true: C.emeraldSoft }}
+            thumbColor={morning.on ? C.emerald : '#A9BDAE'}
           />
         </View>
         {morning.on && (
@@ -109,6 +112,27 @@ export default function Settings({ initial, times, morning, onInitial, onTimes, 
             <Text style={[s.cardS, { marginLeft: 'auto', marginTop: 0 }]}>Tap to change</Text>
           </Pressable>
         )}
+      </Card>
+
+      {!!onSchool && (
+        <Card icon="file-text" title="School header" sub="Name, logo and address shown at the top of every question paper.">
+          <View style={{ flexDirection: 'row', gap: 12, marginTop: 14 }}>
+            <Pressable onPress={onSchool} style={s.small}>
+              <Feather name="edit-2" size={16} color={C.emerald} />
+              <Text style={s.smallT}>Edit school header</Text>
+            </Pressable>
+          </View>
+        </Card>
+      )}
+
+      <Card icon="image" title="AI handwriting reader" sub="Gemini reads handwritten pages much better than the phone reader. Your key is saved on this phone only.">
+        <View style={{ flexDirection: 'row', gap: 12, marginTop: 14 }}>
+          <Pressable onPress={() => setAi(true)} style={s.small}>
+            <Feather name="lock" size={16} color={C.emerald} />
+            <Text style={s.smallT}>Gemini key</Text>
+          </Pressable>
+        </View>
+        {ai && <GeminiSetup onClose={() => setAi(false)} />}
       </Card>
 
       <Card icon="battery" title="Make sure reminders arrive" sub="Open app settings, go to Battery, and choose “Allow background power usage” (or “No restrictions”). Without it, some phones stop reminders when the app is closed.">
@@ -135,14 +159,14 @@ export default function Settings({ initial, times, morning, onInitial, onTimes, 
 }
 
 const s = StyleSheet.create({
-  h1: { fontFamily: F.sansBold, fontSize: 34, color: C.text, marginBottom: 20 },
-  card: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 30, padding: 20, marginBottom: 16 },
+  h1: { fontFamily: F.serif, fontSize: 38, color: C.text, marginBottom: 20 },
+  card: { overflow: 'hidden', backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 30, padding: 20, marginBottom: 16 },
   cardT: { fontFamily: F.sansBold, fontSize: 19, color: C.text },
   cardS: { fontFamily: F.sans, fontSize: 14, lineHeight: 20, color: C.muted, marginTop: 12 },
   input: { fontFamily: F.sansBold, fontSize: 44, color: C.text, letterSpacing: 5, marginTop: 8, paddingVertical: 4, borderBottomWidth: 2, borderBottomColor: C.emerald },
   timeRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.line },
   time: { fontFamily: F.sansBold, fontSize: 19, color: C.text, marginLeft: 12 },
-  small: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 42, paddingHorizontal: 16, borderRadius: 21, backgroundColor: C.emeraldSoft, borderWidth: 1, borderColor: 'rgba(43,190,133,0.3)' },
+  small: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 42, paddingHorizontal: 16, borderRadius: 21, backgroundColor: C.emeraldSoft, borderWidth: 1, borderColor: 'rgba(183,207,156,0.4)' },
   smallT: { fontFamily: F.sansBold, fontSize: 14, color: C.emerald },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
   switchT: { fontFamily: F.sansBold, fontSize: 17, color: C.text },

@@ -3,12 +3,13 @@ import { View, Text, ScrollView, StyleSheet, Animated, Easing, Pressable, ImageB
 import Feather from '../icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F } from '../theme';
-import { Pill, Segmented, IconTile } from '../ui';
+import { Pill, Segmented, IconTile, GlassBg } from '../ui';
 import { DAYS, MONTHS, MON, fromIso, daysFromToday, relLabel, nextReminderLabel, toIso } from '../dates';
 
-const HERO = require('../../assets/hero.jpg');
+const HERO = require('../../assets/bg_sun.jpg');
+const LOGO = require('../../assets/logo_tile.png');
 
-function MonthStrip({ duties, heroIso }) {
+function MonthTile({ duties, heroIso }) {
   const base = fromIso(heroIso);
   const y = base.getFullYear();
   const m = base.getMonth();
@@ -25,7 +26,16 @@ function MonthStrip({ duties, heroIso }) {
   }, []);
 
   return (
-    <View>
+    <View style={s.tile}>
+      <GlassBg />
+      <View style={s.tileHead}>
+        <IconTile name="calendar" size={44} />
+        <View style={{ flex: 1, marginLeft: 14 }}>
+          <Text style={s.tileT}>{MONTHS[m]}</Text>
+          <Text style={s.tileS}>{mine.size === 0 ? 'No duties' : `${done} of ${mine.size} done`}</Text>
+        </View>
+        <Text style={s.tileBig}>{mine.size}</Text>
+      </View>
       <View style={s.strip}>
         {Array.from({ length: n }, (_, i) => {
           const day = i + 1;
@@ -35,15 +45,11 @@ function MonthStrip({ duties, heroIso }) {
           const h = p.interpolate({ inputRange: [Math.min(i / (n + 8), 0.95), Math.min((i + 8) / (n + 8), 1)], outputRange: [4, target], extrapolate: 'clamp' });
           return (
             <View key={day} style={s.tickCol}>
-              <Animated.View style={{ width: '100%', height: h, borderRadius: 3, backgroundColor: isHero ? C.emerald : isDuty ? 'rgba(43,190,133,0.55)' : 'rgba(255,255,255,0.18)' }} />
+              <Animated.View style={{ width: '100%', height: h, borderRadius: 3, backgroundColor: isHero ? C.emerald : isDuty ? 'rgba(183,207,156,0.5)' : 'rgba(255,255,255,0.16)' }} />
               <View style={[s.todayDot, day === todayDay && { backgroundColor: C.text }]} />
             </View>
           );
         })}
-      </View>
-      <View style={s.stripMeta}>
-        <Text style={s.stripT}>{MONTHS[m]}</Text>
-        <Text style={s.stripT}>{mine.size === 0 ? '' : `${done} of ${mine.size} done`}</Text>
       </View>
     </View>
   );
@@ -80,23 +86,24 @@ export default function Home({ duties, times, initial, notifOn, onUpload, onEdit
     Animated.timing(enter, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, []);
   const now = new Date();
+  const reminder = hero ? nextReminderLabel(hero.iso, times) : null;
 
   return (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 18, paddingBottom: 150, paddingHorizontal: 20 }} showsVerticalScrollIndicator={false}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 18, paddingBottom: 150, paddingHorizontal: 18 }} showsVerticalScrollIndicator={false}>
       <View style={s.head}>
         <View>
           <Text style={s.h1}>Morning duty</Text>
-          <Text style={s.h1sub}>{MONTHS[now.getMonth()]} {now.getFullYear()}</Text>
+          <Text style={s.h1sub}>{DAYS[now.getDay()]}, {now.getDate()} {MONTHS[now.getMonth()]}</Text>
         </View>
-        <View style={s.avatarRing}>
-          <View style={s.avatar}>
-            <Text style={s.avatarT}>{initial}</Text>
-          </View>
+        <View style={s.avatar}>
+          <GlassBg />
+          <Text style={s.avatarT}>{initial}</Text>
         </View>
       </View>
 
       {!notifOn && (
         <Pressable onPress={onNotif} style={s.warn}>
+          <GlassBg />
           <IconTile name="bell-off" size={42} />
           <View style={{ flex: 1, marginLeft: 12 }}>
             <Text style={s.warnT}>Notifications are off</Text>
@@ -108,34 +115,36 @@ export default function Home({ duties, times, initial, notifOn, onUpload, onEdit
 
       {hero ? (
         <Animated.View style={{ opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }}>
-          <ImageBackground source={HERO} style={s.hero} imageStyle={{ borderRadius: 32 }} resizeMode="cover">
-            <View style={s.heroShade} />
+          <ImageBackground source={HERO} style={s.hero} imageStyle={{ borderRadius: 34 }} resizeMode="cover">
             <View style={s.heroTop}>
               <Pill label={relLabel(daysFromToday(hero.iso))} />
               <View style={s.glassPill}>
-                <Text style={s.glassPillT}>{hero.floor}</Text>
+                <GlassBg intensity={30} />
+                <Text style={s.glassPillT}>{DAYS[fromIso(hero.iso).getDay()]}</Text>
               </View>
             </View>
             <View style={s.heroMid}>
               <Text style={s.heroNum}>{fromIso(hero.iso).getDate()}</Text>
-              <View style={{ marginLeft: 16, paddingBottom: 14 }}>
-                <Text style={s.heroDay}>{DAYS[fromIso(hero.iso).getDay()]}</Text>
-                <Text style={s.heroMonth}>{MONTHS[fromIso(hero.iso).getMonth()]} {fromIso(hero.iso).getFullYear()}</Text>
+              <Text style={s.heroMonth}>{MONTHS[fromIso(hero.iso).getMonth()]}{'\n'}{fromIso(hero.iso).getFullYear()}</Text>
+            </View>
+            <View style={s.heroBar}>
+              <GlassBg intensity={55} />
+              <View style={{ flex: 1 }}>
+                <Text style={s.heroBarT}>{hero.floor}</Text>
+                <Text style={s.heroBarS}>{reminder ? `Next reminder ${reminder}` : 'Reminders for this duty were sent'}</Text>
+              </View>
+              <View style={s.round}>
+                <Feather name="bell" size={18} color={C.onAccent} />
               </View>
             </View>
-            <View style={s.reminderRow}>
-              <Feather name="bell" size={16} color={C.emerald} />
-              <Text style={s.reminderT}>
-                {nextReminderLabel(hero.iso, times) ? `Next reminder ${nextReminderLabel(hero.iso, times)}` : 'Reminders for this duty have been sent'}
-              </Text>
-            </View>
-            <MonthStrip duties={duties} heroIso={hero.iso} />
           </ImageBackground>
+          <MonthTile duties={duties} heroIso={hero.iso} />
         </Animated.View>
       ) : (
         <View style={s.empty}>
-          <Image source={HERO} style={s.emptyImg} resizeMode="cover" />
-          <View style={{ padding: 22, alignItems: 'center' }}>
+          <GlassBg />
+          <View style={{ padding: 22, paddingTop: 30, alignItems: 'center' }}>
+            <Image source={LOGO} style={s.logo} />
             <Text style={s.emptyH}>{duties.length ? 'No upcoming duties' : 'No duties yet'}</Text>
             <Text style={s.emptyP}>
               {duties.length ? 'Upload next month’s chart when you receive it.' : `Upload this month’s chart and we’ll find every day marked ${initial}.`}
@@ -150,10 +159,11 @@ export default function Home({ duties, times, initial, notifOn, onUpload, onEdit
 
       {hero && (
         <>
-          <View style={{ marginTop: 22 }}>
+          <View style={{ marginTop: 16 }}>
             <Segmented options={[{ id: 'upcoming', label: `Upcoming  ${rest.length}` }, { id: 'done', label: `Done  ${past.length}` }]} value={tab} onChange={setTab} />
           </View>
           <View style={s.list}>
+            <GlassBg />
             {shown.length === 0 ? (
               <Text style={s.none}>{tab === 'upcoming' ? 'No more duties after this one.' : 'Nothing completed yet.'}</Text>
             ) : (
@@ -166,10 +176,12 @@ export default function Home({ duties, times, initial, notifOn, onUpload, onEdit
       {(hero || duties.length > 0) && (
         <View style={s.actions}>
           <Pressable onPress={onEdit} style={s.action}>
+            <GlassBg />
             <Feather name="edit-2" size={18} color={C.emerald} />
             <Text style={s.actionT}>Edit duties</Text>
           </Pressable>
           <Pressable onPress={onUpload} style={s.action}>
+            <GlassBg />
             <Feather name="upload" size={18} color={C.emerald} />
             <Text style={s.actionT}>New chart</Text>
           </Pressable>
@@ -179,35 +191,37 @@ export default function Home({ duties, times, initial, notifOn, onUpload, onEdit
   );
 }
 
-const glass = { backgroundColor: C.surface, borderWidth: 1, borderColor: C.line };
+const glass = { backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, overflow: 'hidden' };
 
 const s = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22 },
-  h1: { fontFamily: F.sansBold, fontSize: 32, color: C.text },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
+  h1: { fontFamily: F.serif, fontSize: 36, color: C.text },
   h1sub: { fontFamily: F.sans, fontSize: 15, color: C.muted, marginTop: 2 },
-  avatarRing: { width: 60, height: 60, borderRadius: 30, borderWidth: 1.5, borderColor: 'rgba(43,190,133,0.55)', alignItems: 'center', justifyContent: 'center' },
-  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: C.emerald, alignItems: 'center', justifyContent: 'center' },
-  avatarT: { fontFamily: F.sansBold, fontSize: 16, color: C.onAccent, letterSpacing: 1 },
-  warn: { ...glass, flexDirection: 'row', alignItems: 'center', borderRadius: 24, padding: 14, marginBottom: 16 },
+  avatar: { ...glass, width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
+  avatarT: { fontFamily: F.sansBold, fontSize: 16, color: C.emerald, letterSpacing: 1 },
+  warn: { ...glass, flexDirection: 'row', alignItems: 'center', borderRadius: 26, padding: 14, marginBottom: 14 },
   warnT: { fontFamily: F.sansBold, fontSize: 15, color: C.text },
   warnS: { fontFamily: F.sans, fontSize: 13, color: C.muted, marginTop: 2 },
-  hero: { borderRadius: 32, padding: 22, overflow: 'hidden', borderWidth: 1, borderColor: C.line },
-  heroShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(4,19,15,0.22)', borderRadius: 32 },
-  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  glassPill: { height: 30, paddingHorizontal: 14, borderRadius: 15, backgroundColor: 'rgba(4,19,15,0.55)', borderWidth: 1, borderColor: C.line, justifyContent: 'center' },
+  hero: { height: 400, borderRadius: 34, padding: 16, justifyContent: 'space-between', overflow: 'hidden', borderWidth: 1, borderColor: C.line },
+  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4, paddingTop: 4 },
+  glassPill: { ...glass, height: 32, paddingHorizontal: 16, borderRadius: 16, justifyContent: 'center' },
   glassPillT: { fontFamily: F.sansMed, fontSize: 13, color: C.text },
-  heroMid: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 8 },
-  heroNum: { fontFamily: F.serif, fontSize: 112, lineHeight: 126, color: C.text },
-  heroDay: { fontFamily: F.sansBold, fontSize: 24, color: C.text },
-  heroMonth: { fontFamily: F.sans, fontSize: 15, color: C.muted, marginTop: 2 },
-  reminderRow: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 48, paddingHorizontal: 16, borderRadius: 24, backgroundColor: 'rgba(4,19,15,0.6)', borderWidth: 1, borderColor: C.line, marginBottom: 20 },
-  reminderT: { fontFamily: F.sansMed, fontSize: 14, color: C.text },
-  strip: { flexDirection: 'row', alignItems: 'flex-end', height: 42, gap: 3 },
+  heroMid: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 6 },
+  heroNum: { fontFamily: F.serif, fontSize: 108, lineHeight: 118, color: C.text },
+  heroMonth: { fontFamily: F.sansMed, fontSize: 17, lineHeight: 22, color: C.muted, marginLeft: 14, marginBottom: 20 },
+  heroBar: { ...glass, flexDirection: 'row', alignItems: 'center', borderRadius: 26, paddingVertical: 14, paddingLeft: 20, paddingRight: 14 },
+  heroBarT: { fontFamily: F.sansBold, fontSize: 20, color: C.text },
+  heroBarS: { fontFamily: F.sans, fontSize: 13, color: C.muted, marginTop: 3 },
+  round: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.emerald, alignItems: 'center', justifyContent: 'center' },
+  tile: { ...glass, borderRadius: 30, padding: 18, marginTop: 14 },
+  tileHead: { flexDirection: 'row', alignItems: 'center', marginBottom: 18 },
+  tileT: { fontFamily: F.sansBold, fontSize: 18, color: C.text },
+  tileS: { fontFamily: F.sans, fontSize: 13, color: C.muted, marginTop: 2 },
+  tileBig: { fontFamily: F.serif, fontSize: 40, color: C.text },
+  strip: { flexDirection: 'row', alignItems: 'flex-end', height: 46, gap: 3 },
   tickCol: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' },
   todayDot: { width: 4, height: 4, borderRadius: 2, marginTop: 5, backgroundColor: 'transparent' },
-  stripMeta: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
-  stripT: { fontFamily: F.sans, fontSize: 13, color: C.muted },
-  list: { ...glass, borderRadius: 28, paddingHorizontal: 18, marginTop: 14 },
+  list: { ...glass, borderRadius: 30, paddingHorizontal: 18, marginTop: 14 },
   none: { fontFamily: F.sans, fontSize: 15, color: C.muted, paddingVertical: 24, textAlign: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 16 },
   rowDate: { width: 56, alignItems: 'center', marginRight: 14 },
@@ -215,12 +229,12 @@ const s = StyleSheet.create({
   rowMon: { fontFamily: F.sansMed, fontSize: 13, color: C.muted },
   rowDay: { fontFamily: F.sansBold, fontSize: 16, color: C.text },
   rowFloor: { fontFamily: F.sans, fontSize: 14, color: C.muted, marginTop: 2 },
-  actions: { flexDirection: 'row', gap: 12, marginTop: 18 },
-  action: { ...glass, flex: 1, height: 56, borderRadius: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  actions: { flexDirection: 'row', gap: 12, marginTop: 14 },
+  action: { ...glass, flex: 1, height: 58, borderRadius: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   actionT: { fontFamily: F.sansBold, fontSize: 15, color: C.text },
-  empty: { ...glass, borderRadius: 32, overflow: 'hidden', marginTop: 6 },
-  emptyImg: { width: '100%', height: 190 },
-  emptyH: { fontFamily: F.sansBold, fontSize: 24, color: C.text },
+  empty: { ...glass, borderRadius: 34, marginTop: 4 },
+  logo: { width: 112, height: 112, borderRadius: 28, marginBottom: 18 },
+  emptyH: { fontFamily: F.serif, fontSize: 26, color: C.text },
   emptyP: { fontFamily: F.sans, fontSize: 15, lineHeight: 22, color: C.muted, textAlign: 'center', marginTop: 8, maxWidth: 290 },
   cta: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 54, borderRadius: 27, backgroundColor: C.emerald, paddingHorizontal: 28, marginTop: 20 },
   ctaT: { fontFamily: F.sansBold, fontSize: 16, color: C.onAccent },

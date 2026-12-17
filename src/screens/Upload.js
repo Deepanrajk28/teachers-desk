@@ -1,14 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, Image, Pressable, StyleSheet, Animated, Easing } from 'react-native';
+import { View, Text, Image, Pressable, StyleSheet, Animated, Easing, ScrollView } from 'react-native';
 import Feather from '../icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F } from '../theme';
 import { readChart } from '../ocr';
+import { GlassBg } from '../ui';
 
 function Option({ icon, title, sub, onPress }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [s.option, pressed && { opacity: 0.85 }]}>
+      <GlassBg />
       <View style={s.optIcon}>
         <Feather name={icon} size={22} color={C.emerald} />
       </View>
@@ -21,7 +23,7 @@ function Option({ icon, title, sub, onPress }) {
   );
 }
 
-export default function Upload({ onBack, onRead }) {
+export default function Upload({ onBack, onRead, onManual }) {
   const insets = useSafeAreaInsets();
   const [uri, setUri] = useState(null);
   const [error, setError] = useState('');
@@ -65,14 +67,19 @@ export default function Upload({ onBack, onRead }) {
     }
   };
 
+  // The bottom dock is visible on this page, so leave room for it.
   return (
-    <View style={{ flex: 1, paddingTop: insets.top + 12, paddingHorizontal: 22 }}>
+    <ScrollView
+      style={{ flex: 1 }}
+      contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 22, paddingBottom: insets.bottom + 120 }}
+      showsVerticalScrollIndicator={false}
+    >
       <Pressable onPress={onBack} hitSlop={14} style={s.close}>
         <Feather name="x" size={22} color={C.text} />
       </Pressable>
 
       {uri ? (
-        <View style={{ flex: 1, alignItems: 'center', paddingTop: 10 }}>
+        <View style={{ alignItems: 'center', paddingTop: 10 }}>
           <Text style={s.h1}>Reading your chart</Text>
           <Text style={s.p}>Finding every date and initial.</Text>
           <View style={s.preview}>
@@ -82,12 +89,13 @@ export default function Upload({ onBack, onRead }) {
           </View>
         </View>
       ) : (
-        <View style={{ flex: 1 }}>
+        <View>
           <Text style={s.h1}>Add this month’s chart</Text>
           <Text style={s.p}>A clear screenshot works best. Make sure the whole table is in the picture.</Text>
           <View style={{ marginTop: 28, gap: 14 }}>
             <Option icon="image" title="Choose from gallery" sub="Screenshots and saved photos" onPress={() => run(false)} />
             <Option icon="camera" title="Take a photo" sub="Hold the phone straight above the page" onPress={() => run(true)} />
+            <Option icon="edit-2" title="Add duties manually" sub="Pick the dates yourself, no picture needed" onPress={onManual} />
           </View>
           {!!error && (
             <View style={s.error}>
@@ -97,7 +105,7 @@ export default function Upload({ onBack, onRead }) {
           )}
         </View>
       )}
-    </View>
+    </ScrollView>
   );
 }
 
@@ -105,7 +113,7 @@ const s = StyleSheet.create({
   close: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
   h1: { fontFamily: F.sansBold, fontSize: 32, lineHeight: 38, color: C.text },
   p: { fontFamily: F.sans, fontSize: 16, lineHeight: 23, color: C.muted, marginTop: 8 },
-  option: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 28, padding: 18 },
+  option: { overflow: 'hidden', flexDirection: 'row', alignItems: 'center', backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 28, padding: 18 },
   optIcon: { width: 50, height: 50, borderRadius: 17, backgroundColor: C.emeraldSoft, alignItems: 'center', justifyContent: 'center', marginRight: 16 },
   optT: { fontFamily: F.sansBold, fontSize: 17, color: C.text },
   optS: { fontFamily: F.sans, fontSize: 14, color: C.muted, marginTop: 2 },

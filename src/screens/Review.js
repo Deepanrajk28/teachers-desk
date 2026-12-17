@@ -4,7 +4,7 @@ import Feather from '../icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F } from '../theme';
-import { Button } from '../ui';
+import { Button, GlassBg } from '../ui';
 import { DAYS, MON, fromIso, toIso } from '../dates';
 
 export default function Review({ rows: initialRows, initial: initialInitial, editing, onCancel, onSave }) {
@@ -80,6 +80,7 @@ export default function Review({ rows: initialRows, initial: initialInitial, edi
           <View style={{ width: 40 }} />
         </View>
         <View style={s.list}>
+          <GlassBg />
           {rows.map((r, i) => {
             const on = mine(r);
             const dt = fromIso(r.iso);
